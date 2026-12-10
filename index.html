@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="ikona-192.png">
+<link rel="apple-touch-icon" href="ikona-192.png">
+<meta name="theme-color" content="#1f2a37">
+<title>Dužnici — Auto Delić</title>
+<style>
+:root{--bg:#f3f4f6;--card:#fff;--tx:#111827;--mut:#6b7280;--lin:#e5e7eb;--nav:#1f2a37;
+  --zel:#047857;--zelbg:#ecfdf5;--crv:#b91c1c;--crvbg:#fef2f2;--nar:#b45309;--narbg:#fffbeb;--plav:#1d4ed8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 12px 96px}
+header{position:sticky;top:0;z-index:5;background:var(--nav);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+header h1{font-size:19px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .ko{font-size:13px;opacity:.75}
+header button{background:none;border:0;color:#fff;font-size:22px;padding:2px 6px;cursor:pointer}
+.tot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.tot div{background:var(--card);border-radius:14px;padding:12px 14px;border:1px solid var(--lin)}
+.tot small{display:block;color:var(--mut);font-size:13px}
+.tot b{font-size:22px}
+.zel{color:var(--zel)}.crv{color:var(--crv)}.mut{color:var(--mut)}
+.akc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.btn{border:0;border-radius:12px;padding:14px 12px;font-weight:600;cursor:pointer;background:#e5e7eb;color:var(--tx)}
+.btn.vel{font-size:17px;padding:16px 12px}
+.btn.zel{background:var(--zel);color:#fff}.btn.crv{background:var(--crv);color:#fff}
+.btn.plav{background:var(--plav);color:#fff}.btn.sm{padding:8px 12px;font-size:14px;border-radius:10px}
+.btn:active{transform:scale(.98)}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:20px 4px 8px;display:flex;justify-content:space-between;align-items:center}
+.list{background:var(--card);border-radius:14px;border:1px solid var(--lin);overflow:hidden}
+.row{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--lin);cursor:pointer}
+.row:first-child{border-top:0}
+.row .gl{flex:1;min-width:0}
+.row .ime{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .sub{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .izn{font-weight:700;white-space:nowrap;text-align:right}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;background:#e5e7eb;color:#374151;vertical-align:1px;margin-left:4px}
+.tag.kart{background:#dbeafe;color:#1e40af}.tag.star{background:var(--narbg);color:var(--nar)}
+.zovi .row{align-items:flex-start}
+.zovi .dana{font-size:13px;font-weight:700;color:var(--crv)}
+.zovi .dana.nep{color:var(--nar)}
+.ikb{border:0;border-radius:10px;width:42px;height:42px;font-size:19px;cursor:pointer;flex:none;display:grid;place-items:center;text-decoration:none}
+.ikb.tel{background:var(--zelbg);color:var(--zel)}.ikb.ok{background:#eef2ff;color:var(--plav)}
+.prazno{padding:18px;text-align:center;color:var(--mut)}
+.trazi{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--lin);background:#fff;margin-top:6px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+.tabs button{flex:none;border:1px solid var(--lin);background:#fff;border-radius:99px;padding:8px 14px;font-size:14px;cursor:pointer}
+.tabs button.on{background:var(--nav);color:#fff;border-color:var(--nav)}
+nav.dno{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--lin);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav.dno a{flex:1;max-width:150px;text-align:center;padding:9px 2px 8px;color:var(--mut);text-decoration:none;font-size:12px}
+nav.dno a span{display:block;font-size:20px;line-height:1.2}
+nav.dno a.on{color:var(--nav);font-weight:700}
+/* partner */
+.kart-h{background:var(--card);border:1px solid var(--lin);border-radius:14px;padding:16px;margin-top:12px}
+.kart-h .saldo{font-size:30px;font-weight:800;margin:4px 0}
+.kart-h .lbl{font-size:14px;font-weight:600}
+.akc4{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+table.led{width:100%;border-collapse:collapse;background:var(--card);font-size:14px}
+table.led td,table.led th{padding:10px 8px;border-top:1px solid var(--lin);vertical-align:top}
+table.led th{font-size:12px;color:var(--mut);text-align:left;font-weight:600;background:#f9fafb}
+table.led td.n,table.led th.n{text-align:right;white-space:nowrap}
+table.led tr{cursor:pointer}
+table.led .ko{font-size:11px;color:var(--mut)}
+/* sheet */
+.zast{position:fixed;inset:0;background:rgba(17,24,39,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+@media(min-width:700px){.zast{align-items:center}.sheet{border-radius:18px}}
+.sheet h3{margin:0 0 12px;font-size:18px;display:flex;justify-content:space-between}
+.sheet h3 button{border:0;background:none;font-size:22px;cursor:pointer;color:var(--mut)}
+label.f{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px;font-weight:600}
+.inp{width:100%;padding:12px;border:1px solid #d1d5db;border-radius:10px;background:#fff}
+.inp.velik{font-size:24px;font-weight:700}
+.vrste{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vrste button{border:2px solid var(--lin);background:#fff;border-radius:10px;padding:10px 8px;font-size:14px;font-weight:600;cursor:pointer;text-align:left}
+.vrste button small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.vrste button.on.p{border-color:var(--zel);background:var(--zelbg)}
+.vrste button.on.m{border-color:var(--crv);background:var(--crvbg)}
+.sug{border:1px solid var(--lin);border-radius:10px;margin-top:4px;max-height:220px;overflow:auto}
+.sug div{padding:10px 12px;border-top:1px solid var(--lin);cursor:pointer;display:flex;justify-content:space-between}
+.sug div:first-child{border-top:0}
+.sug div:hover{background:#f9fafb}
+.prev{margin-top:12px;padding:10px 12px;border-radius:10px;background:#f9fafb;font-size:14px}
+.red2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;z-index:40;font-size:14px}
+.login{max-width:360px;margin:12vh auto 0;background:#fff;padding:24px;border-radius:16px;border:1px solid var(--lin)}
+.login h1{margin:0 0 4px;font-size:24px}
+.chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:15px}
+.chk input{width:20px;height:20px}
+.pinb{font-size:34px;letter-spacing:12px;text-align:center;margin:18px 0 14px;min-height:46px}
+.tast{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tast button{font-size:26px;font-weight:600;padding:16px 0;border:1px solid var(--lin);border-radius:14px;background:#fff;cursor:pointer}
+.tast button:active{background:#e5e7eb}
+.sync{font-size:12px;background:rgba(255,255,255,.15);padding:2px 8px;border-radius:99px;margin-right:4px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// Dužnici — radi iz memorije telefona, a sa Googleom se usklađuje u pozadini
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const km = (n) => (Math.round(Number(n) * 100) / 100).toLocaleString('de-DE', { maximumFractionDigits: 2 }) + ' KM';
+const fd = (d) => (d ? d.slice(0, 10).split('-').reverse().join('.') : '');
+const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd');
+const GRUPE = { fizicko: 'Fizička lica', majstor: 'Majstori', firma: 'Firme', radnik: 'Naši radnici' };
+const VRSTE = {
+  dug: { t: 'Uzeo / duguje nam', s: 'njegov dug raste', z: 1 },
+  uplata: { t: 'Vratio pare', s: 'umanjuje njegov dug', z: -1 },
+  mi_uzeli: { t: 'Mi uzeli od njega', s: 'kompenzacija / mi dužni', z: -1 },
+  mi_platili: { t: 'Mi platili njemu', s: 'vraćamo naš dug', z: 1 },
+};
+
+// ---------- memorija telefona ----------
+const LS = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+};
+let TOKEN = LS.get('dz_tok'), ME = LS.get('dz_me'), S = LS.get('dz_s'), Q = LS.get('dz_q') || [];
+let D = null, P = null, modalOtvoren = false, prljavo = false, nemaVeze = false;
+let MAP = LS.get('dz_map') || {};
+const sacuvajQ = () => LS.set('dz_q', Q);
+const mapiraj = (x) => (typeof x === 'number' && x < 0 && MAP[x] !== undefined ? MAP[x] : x);
+const noviTmp = () => { const t = (LS.get('dz_tmp') || 0) - 1; LS.set('dz_tmp', t); return t; };
+const danasL = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const sadaL = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16).replace('T', ' '); };
+const plusDana = (n) => { const d = new Date(danasL()); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+function iznosPoVrsti(vrsta, iznos) {
+  const a = Math.abs(Number(String(iznos).replace(',', '.')));
+  if (!isFinite(a) || a === 0) return null;
+  return a * (VRSTE[vrsta] ? VRSTE[vrsta].z : 1);
+}
+function cistiPartnera(b) {
+  return { ime: String(b.ime || '').trim(), telefon: String(b.telefon || '').trim() || null,
+    grupa: GRUPE[b.grupa] ? b.grupa : 'fizicko', kartica: b.kartica ? 1 : 0, napomena: String(b.napomena || '').trim() || null };
+}
+
+// podaci su u Google tabeli; stranica ih traži direktno, bez Google prijave
+const URL_API = 'https://script.google.com/macros/s/AKfycbxyehK5BFfPorM3IBRfUhBtPohPLW9k-43DaLsYw1mAac1KuooQJ5Hk0pcgoZ6wsiwc/exec';
+async function api(url, opt = {}) {
+  let j;
+  try {
+    const r = await fetch(URL_API, {
+      method: 'POST', credentials: 'omit', redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ token: TOKEN, metoda: opt.method || 'GET', url, body: opt.body || null }),
+    });
+    if (!r.ok) throw new Error(String(r.status));
+    j = await r.json();
+  } catch (e) { const er = new Error('Nema veze sa Googleom.'); er.mreza = true; throw er; }
+  if (j && j.__err) {
+    if (j.__status === 401 && !url.includes('login')) { odjava(true); throw new Error('login'); }
+    throw new Error(j.__err);
+  }
+  return j;
+}
+function toast(t) {
+  const d = document.createElement('div'); d.className = 'toast'; d.textContent = t;
+  document.body.appendChild(d); setTimeout(() => d.remove(), 2500);
+}
+
+// ---------- račun (isto kao na serveru) ----------
+function izracunaj(stavke) {
+  const s = stavke.slice().sort((a, b) => {
+    if (!a.datum && b.datum) return -1;
+    if (a.datum && !b.datum) return 1;
+    if (a.datum !== b.datum) return a.datum < b.datum ? -1 : 1;
+    return a.id - b.id;
+  });
+  let saldo = 0, minus = 0; const plus = [];
+  s.forEach((x) => { saldo += x.iznos; if (x.iznos > 0) plus.push({ datum: x.datum, ost: x.iznos }); else minus += -x.iznos; });
+  plus.forEach((p) => { const t = Math.min(p.ost, minus); p.ost -= t; minus -= t; });
+  const prvi = plus.find((p) => p.ost > 0.009);
+  let dana = null, od = null, nepoznato = false;
+  if (saldo > 0.009 && prvi) {
+    if (prvi.datum) { od = prvi.datum; dana = Math.floor((new Date(danasL()) - new Date(prvi.datum)) / 86400000); }
+    else nepoznato = true;
+  }
+  const zadnja = s.reduce((m, x) => (x.datum && (!m || x.datum > m) ? x.datum : m), null);
+  return { saldo: Math.round(saldo * 100) / 100, od, dana, nepoznato, zadnja, broj: stavke.length };
+}
+
+// promjena koja još nije stigla do Googlea primjenjuje se odmah na ekranu
+function primijeni(st, op) {
+  const nadjiP = (id) => st.partneri.find((p) => p.id === id);
+  const b = op.b || {};
+  if (op.tip === 'stavka_nova') {
+    let pid = b.partner_id;
+    if (!pid && b.novi_partner) { pid = op.pidTmp; if (!nadjiP(pid)) st.partneri.push(Object.assign(cistiPartnera(b.novi_partner), { id: pid, arhiviran: 0, created_at: op.kad })); }
+    if (!st.stavke.some((x) => x.id === op.idTmp))
+      st.stavke.push({ id: op.idTmp, partner_id: pid, datum: b.datum || op.kad.slice(0, 10), opis: (b.opis || '').trim(), iznos: op.iznos, vrsta: b.vrsta, korisnik: op.ko, created_at: op.kad, obrisano: 0 });
+    const p = nadjiP(pid); if (p) { p.arhiviran = 0; if (b.vrsta === 'uplata') p.javi_se = null; }
+  } else if (op.tip === 'stavka_izmjena') {
+    const s = st.stavke.find((x) => x.id === op.id);
+    if (s) Object.assign(s, { datum: b.datum || null, opis: (b.opis || '').trim(), iznos: op.iznos, vrsta: b.vrsta, izmijenio: op.ko + ' ' + op.kad });
+  } else if (op.tip === 'stavka_brisanje') {
+    st.stavke = st.stavke.filter((x) => x.id !== op.id);
+  } else if (op.tip === 'partner_novi') {
+    if (!nadjiP(op.idTmp)) st.partneri.push(Object.assign(cistiPartnera(b), { id: op.idTmp, arhiviran: 0, created_at: op.kad }));
+  } else if (op.tip === 'partner_izmjena') {
+    const p = nadjiP(op.id);
+    if (p) { Object.assign(p, cistiPartnera(b)); if (b.arhiviran !== undefined) p.arhiviran = b.arhiviran ? 1 : 0; }
+  } else if (op.tip === 'poziv') {
+    if (!st.pozivi.some((x) => x.id === op.idTmp)) st.pozivi.push({ id: op.idTmp, partner_id: op.id, datum: op.kad, korisnik: op.ko, napomena: b.napomena });
+    const p = nadjiP(op.id); if (p) { p.zadnji_poziv = op.kad; p.javi_se = op.javi; }
+  }
+}
+
+function napraviPrikaz() {
+  if (!S) return;
+  const st = JSON.parse(JSON.stringify({ partneri: S.partneri, stavke: S.stavke, pozivi: S.pozivi }));
+  Q.forEach((op) => primijeni(st, op));
+  const po = {};
+  st.stavke.forEach((s) => (po[s.partner_id] = po[s.partner_id] || []).push(s));
+  let nama = 0, mi = 0;
+  const partneri = st.partneri.filter((p) => !p.arhiviran).map((p) => {
+    const r = izracunaj(po[p.id] || []);
+    if (r.saldo > 0) nama += r.saldo; else mi += -r.saldo;
+    return Object.assign({}, p, r);
+  });
+  const imena = {}; st.partneri.forEach((p) => (imena[p.id] = p.ime));
+  const nedavno = st.stavke.filter((s) => s.korisnik !== 'uvoz iz tabele')
+    .sort((a, b) => (a.created_at < b.created_at ? 1 : a.created_at > b.created_at ? -1 : b.id - a.id)).slice(0, 15)
+    .map((s) => Object.assign({}, s, { ime: imena[s.partner_id] }));
+  D = { partneri, nedavno, st, po, ukupno: { nama: Math.round(nama * 100) / 100, mi: Math.round(mi * 100) / 100 },
+    prag: S.prag || 30, danas: danasL(), tabela: S.tabela };
+}
+function osvjeziEkran() {
+  napraviPrikaz();
+  if (modalOtvoren) { prljavo = true; return; }
+  const a = document.activeElement;
+  if (a && a.id === 'trazi' && a.value) { prljavo = true; return; }
+  const y = scrollY; ruta(); scrollTo(0, y);
+}
+
+// ---------- slanje na Google u pozadini ----------
+let salje = false;
+function dodajOp(op) {
+  op.uid = Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+  op.kad = sadaL(); op.ko = ME.ime;
+  if (op.id !== undefined) op.id = mapiraj(op.id);
+  if (op.b && op.b.partner_id) op.b.partner_id = mapiraj(op.b.partner_id);
+  Q.push(op); sacuvajQ();
+  napraviPrikaz();
+  setTimeout(posalji, 50);
+}
+function zamijeniId(stari, novi) {
+  MAP[stari] = novi; LS.set('dz_map', MAP);
+  Q.forEach((o) => {
+    if (o.id === stari) o.id = novi;
+    if (o.idTmp === stari) o.idTmp = novi;
+    if (o.pidTmp === stari) o.pidTmp = novi;
+    if (o.b && o.b.partner_id === stari) o.b.partner_id = novi;
+  });
+  if (location.hash === '#/p/' + stari) {
+    try { history.replaceState(null, '', '#/p/' + novi); } catch (e) { if (!modalOtvoren) location.replace('#/p/' + novi); }
+  }
+}
+async function izvrsi(op) {
+  const b = op.b || {};
+  const neg = (x) => typeof x === 'number' && x < 0;
+  if (op.id !== undefined) op.id = mapiraj(op.id);
+  if (b.partner_id) b.partner_id = mapiraj(b.partner_id);
+  if (neg(op.id) || neg(b.partner_id)) throw new Error('prethodni upis nije prošao');
+  if (op.tip === 'stavka_nova') {
+    const r = await api('/api/stavka', { method: 'POST', body: b });
+    if (!b.partner_id && op.pidTmp) zamijeniId(op.pidTmp, r.partner_id);
+    zamijeniId(op.idTmp, r.id);
+  } else if (op.tip === 'stavka_izmjena') await api('/api/stavka/' + op.id, { method: 'PUT', body: b });
+  else if (op.tip === 'stavka_brisanje') await api('/api/stavka/' + op.id, { method: 'DELETE' });
+  else if (op.tip === 'partner_novi') { const r = await api('/api/partner', { method: 'POST', body: b }); zamijeniId(op.idTmp, r.id); }
+  else if (op.tip === 'partner_izmjena') await api('/api/partner/' + op.id, { method: 'PUT', body: b });
+  else if (op.tip === 'poziv') await api('/api/partner/' + op.id + '/poziv', { method: 'POST', body: b });
+}
+async function posalji() {
+  if (salje || !TOKEN) return;
+  salje = true;
+  try {
+    for (const op of Q) {
+      if (op.sent) continue;
+      try { await izvrsi(op); op.sent = true; nemaVeze = false; }
+      catch (e) {
+        if (e.mreza) { nemaVeze = true; break; }
+        if (e.message === 'login') break;
+        op.odbijeno = true; toast('Nije sačuvano: ' + e.message);
+      }
+      sacuvajQ();
+    }
+    Q = Q.filter((o) => !o.odbijeno); sacuvajQ();
+    await povuci(Q.some((o) => o.sent));
+  } finally { salje = false; status(); }
+}
+async function povuci(obavezno) {
+  try {
+    if (!obavezno && S) {
+      const v = await api('/api/verzija');
+      if (v === S.izmjena) { nemaVeze = false; return; }
+    }
+    const poslano = new Set(Q.filter((o) => o.sent).map((o) => o.uid));
+    const novo = await api('/api/sve');
+    S = novo; LS.set('dz_s', S);
+    Q = Q.filter((o) => !poslano.has(o.uid)); sacuvajQ();
+    nemaVeze = false;
+    osvjeziEkran();
+  } catch (e) { if (e.mreza) nemaVeze = true; }
+}
+function status() {
+  const el = $('#sync'); if (!el) return;
+  const n = Q.filter((o) => !o.sent).length;
+  el.textContent = nemaVeze ? (n ? '⚠ ' + n + ' čeka vezu' : '⚠ nema veze') : n ? '⟳ ' + n : '';
+  el.style.display = el.textContent ? '' : 'none';
+}
+
+// ---------- PRIJAVA ----------
+function renderLogin() {
+  let pin = '', zauzet = false;
+  $('#app').innerHTML = `<div class="login">
+    <h1>Dužnici</h1><div class="mut">Auto Otpad Delić · upiši svoj PIN</div>
+    <div class="pinb" id="lDots"></div>
+    <div class="tast">${['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '⌫'].map((k) => `<button data-k="${k}">${k}</button>`).join('')}</div>
+    <div id="lErr" class="crv" style="margin-top:12px;min-height:22px;text-align:center"></div></div>`;
+  const tacke = () => ($('#lDots').innerHTML = pin ? '●'.repeat(pin.length) : '<span class="mut">○○○○</span>');
+  const go = async () => {
+    zauzet = true; $('#lErr').innerHTML = '<span class="mut">Ulazim…</span>';
+    try {
+      const r = await api('/api/login', { method: 'POST', body: { pin } });
+      TOKEN = r.token; ME = { ime: r.ime, admin: r.admin };
+      LS.set('dz_tok', TOKEN); LS.set('dz_me', ME);
+      document.onkeydown = null;
+      $('#lErr').innerHTML = '<span class="mut">Učitavam podatke…</span>';
+      await povuci(true);
+      if (!S) throw new Error('Nema veze sa Googleom, probaj ponovo.');
+      osvjeziEkran(); posalji();
+    } catch (e) { if (e.message !== 'login') { $('#lErr').textContent = e.message; pin = ''; tacke(); } }
+    zauzet = false;
+  };
+  const pritisni = (k) => {
+    if (zauzet) return;
+    if (k === 'C') pin = ''; else if (k === '⌫') pin = pin.slice(0, -1); else if (pin.length < 4) pin += k;
+    $('#lErr').textContent = '';
+    tacke();
+    if (pin.length === 4) go();
+  };
+  document.querySelectorAll('.tast button').forEach((b) => (b.onclick = () => pritisni(b.dataset.k)));
+  document.onkeydown = (e) => {
+    if (/^[0-9]$/.test(e.key)) pritisni(e.key);
+    else if (e.key === 'Backspace') pritisni('⌫');
+  };
+  tacke();
+}
+function odjava(samoToken) {
+  TOKEN = null; ME = null; LS.del('dz_tok'); LS.del('dz_me');
+  if (!samoToken) { S = null; LS.del('dz_s'); }
+  zatvori(); renderLogin();
+}
+
+// ---------- OKVIR ----------
+function okvir(naslov, sadrzaj, aktivno, nazad) {
+  $('#app').innerHTML = `
+  <header>${nazad ? `<button onclick="nazad()">‹</button>` : ''}<h1>${naslov}</h1><span class="sync" id="sync"></span><span class="ko">${esc(ME.ime)}</span></header>
+  <div class="wrap">${sadrzaj}</div>
+  <nav class="dno">
+    <a href="#/" class="${aktivno === 'p' ? 'on' : ''}"><span>🏠</span>Početna</a>
+    <a href="#/lista/svi" class="${aktivno === 'l' ? 'on' : ''}"><span>📋</span>Svi</a>
+    <a href="#/lista/kartice" class="${aktivno === 'k' ? 'on' : ''}"><span>🔁</span>Kartice</a>
+    <a href="#/lista/mi" class="${aktivno === 'm' ? 'on' : ''}"><span>↩️</span>Mi dužni</a>
+    <a href="#/podesavanja" class="${aktivno === 's' ? 'on' : ''}"><span>⚙️</span>Više</a>
+  </nav>`;
+  status();
+}
+function opisStarosti(p) {
+  if (p.saldo <= 0) return '';
+  if (p.nepoznato) return 'stari dug iz tabele (bez datuma)';
+  if (p.dana == null) return '';
+  return `duguje od ${fd(p.od)} · ${p.dana} ${p.dana === 1 ? 'dan' : 'dana'}`;
+}
+function redPartner(p) {
+  const kl = p.saldo > 0 ? 'zel' : p.saldo < 0 ? 'crv' : 'mut';
+  const sub = [GRUPE[p.grupa], opisStarosti(p) || (p.zadnja ? 'zadnje: ' + fd(p.zadnja) : '')].filter(Boolean).join(' · ');
+  return `<div class="row" onclick="location.hash='#/p/${p.id}'">
+    <div class="gl"><div class="ime">${esc(p.ime)}${p.kartica ? '<span class="tag kart">kartica</span>' : ''}</div>
+    <div class="sub">${esc(sub)}</div></div>
+    <div class="izn ${kl}">${p.saldo < 0 ? '−' : ''}${km(Math.abs(p.saldo))}</div></div>`;
+}
+function zaZvanje() {
+  return D.partneri.filter((p) => p.saldo > 0 && p.grupa !== 'radnik' && !p.kartica &&
+      (p.nepoznato || (p.dana != null && p.dana >= D.prag)) && (!p.javi_se || p.javi_se <= D.danas))
+    .sort((a, b) => (a.nepoznato - b.nepoznato) || (b.dana || 0) - (a.dana || 0) || b.saldo - a.saldo);
+}
+
+// ---------- POČETNA ----------
+function renderPocetna() {
+  const z = zaZvanje();
+  const html = `
+  <div class="tot">
+    <div><small>Duguju nama</small><b class="zel">${km(D.ukupno.nama)}</b></div>
+    <div><small>Mi dugujemo</small><b class="crv">${km(D.ukupno.mi)}</b></div>
+  </div>
+  <div class="akc">
+    <button class="btn zel vel" onclick="formaStavke({vrsta:'dug'})">＋ Novi dug</button>
+    <button class="btn plav vel" onclick="formaStavke({vrsta:'uplata'})">− Vratio pare</button>
+  </div>
+  <input class="trazi" id="trazi" placeholder="🔍 Traži dužnika (ime, telefon)…" autocomplete="off">
+  <div id="rez"></div>
+  <h2>📞 Zovi — dugo duguju <span class="mut" style="text-transform:none">preko ${D.prag} dana</span></h2>
+  <div class="list zovi">${z.length ? z.map((p) => `
+    <div class="row">
+      <div class="gl" onclick="location.hash='#/p/${p.id}'">
+        <div class="ime">${esc(p.ime)}</div>
+        <div class="dana ${p.nepoznato ? 'nep' : ''}">${esc(opisStarosti(p))}</div>
+        <div class="sub">${p.zadnji_poziv ? 'zadnji put zvan ' + fd(p.zadnji_poziv) : 'nije zvan'}${p.telefon ? '' : ' · nema telefona'}</div>
+      </div>
+      <div class="izn zel" style="align-self:center">${km(p.saldo)}</div>
+      ${p.telefon ? `<a class="ikb tel" href="tel:${esc(p.telefon)}" title="Pozovi">📞</a>` : ''}
+      <button class="ikb ok" title="Pozvao sam" onclick="formaPoziva(${p.id})">✓</button>
+    </div>`).join('') : '<div class="prazno">Nema nikoga za zvanje 👍</div>'}</div>
+  <h2>Nedavno upisano</h2>
+  <div class="list">${D.nedavno.length ? D.nedavno.map((s) => `
+    <div class="row" onclick="location.hash='#/p/${s.partner_id}'">
+      <div class="gl"><div class="ime">${esc(s.ime)}</div>
+      <div class="sub">${esc(VRSTE[s.vrsta]?.t || '')}${s.opis ? ' · ' + esc(s.opis) : ''}</div>
+      <div class="sub">${fd(s.datum)} · upisao ${esc(s.korisnik)}</div></div>
+      <div class="izn ${s.iznos > 0 ? 'zel' : 'crv'}">${s.iznos > 0 ? '+' : '−'}${km(Math.abs(s.iznos))}</div></div>`).join('')
+    : '<div class="prazno">Još ništa novo upisano.</div>'}</div>`;
+  okvir('Dužnici', html, 'p');
+  const t = $('#trazi');
+  t.oninput = () => {
+    const q = norm(t.value);
+    $('#rez').innerHTML = q ? `<div class="list" style="margin-top:8px">${D.partneri.filter((p) => norm(p.ime + ' ' + (p.telefon || '')).includes(q))
+      .slice(0, 15).map(redPartner).join('') || '<div class="prazno">Nema. <a href="#" onclick="formaStavke({ime:document.getElementById(&quot;trazi&quot;).value});return false">Upiši novog</a></div>'}</div>` : '';
+  };
+}
+
+// ---------- LISTE ----------
+function renderLista(filt) {
+  const sviIzm = sessionStorage.getItem('izmireni') === '1';
+  const F = {
+    svi: ['Svi', (p) => true], fizicko: ['Fizička', (p) => p.grupa === 'fizicko'], majstor: ['Majstori', (p) => p.grupa === 'majstor'],
+    radnik: ['Radnici', (p) => p.grupa === 'radnik'], kartice: ['Kartice', (p) => p.kartica], mi: ['Mi dužni', (p) => p.saldo < 0],
+  };
+  const f = F[filt] || F.svi;
+  let l = D.partneri.filter(f[1]);
+  if (!sviIzm && filt !== 'kartice') l = l.filter((p) => Math.abs(p.saldo) > 0.009);
+  l.sort((a, b) => filt === 'mi' ? a.saldo - b.saldo : b.saldo - a.saldo);
+  const suma = l.reduce((s, p) => s + p.saldo, 0);
+  const html = `
+  <div class="tabs">${Object.entries(F).map(([k, v]) => `<button class="${k === filt ? 'on' : ''}" onclick="location.hash='#/lista/${k}'">${v[0]}</button>`).join('')}</div>
+  ${filt === 'kartice' ? '<div class="mut" style="font-size:14px;margin:6px 4px">Kartice su za one s kojima kompenzuješ ili više sarađuješ — vidi se sve što je on uzeo i što smo mi uzeli, sa saldom.</div>' : ''}
+  <h2>${l.length} ${filt === 'kartice' ? 'kartica' : 'dužnika'} <span class="${suma >= 0 ? 'zel' : 'crv'}">${suma < 0 ? '−' : ''}${km(Math.abs(suma))}</span></h2>
+  <div class="list">${l.map(redPartner).join('') || '<div class="prazno">Prazno.</div>'}</div>
+  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+    <button class="btn sm" onclick="formaPartnera(${filt === 'kartice' ? "{kartica:1,grupa:'firma'}" : '{}'})">＋ Novi ${filt === 'kartice' ? 'partner s karticom' : 'dužnik'}</button>
+    ${filt !== 'kartice' ? `<label class="chk" style="margin:0"><input type="checkbox" ${sviIzm ? 'checked' : ''} onchange="sessionStorage.setItem('izmireni',this.checked?'1':'0');ruta()"> prikaži i izmirene</label>` : ''}
+  </div>`;
+  okvir(f[0], html, filt === 'kartice' ? 'k' : filt === 'mi' ? 'm' : 'l');
+}
+
+// ---------- PARTNER / KARTICA ----------
+function partnerIzMemorije(id) {
+  const p = D.st.partneri.find((x) => x.id === id);
+  if (!p) return null;
+  const stavke = D.po[id] || [];
+  const pozivi = D.st.pozivi.filter((z) => z.partner_id === id).sort((a, b) => (a.datum < b.datum ? 1 : -1));
+  return Object.assign({}, p, izracunaj(stavke), { stavke, pozivi });
+}
+function renderPartner(id) {
+  P = partnerIzMemorije(id);
+  if (!P && MAP[id] !== undefined) { id = MAP[id]; P = partnerIzMemorije(id); try { history.replaceState(null, '', '#/p/' + id); } catch (e) {} }
+  if (!P) { location.replace('#/'); return; }
+  const st = [...P.stavke].sort((a, b) => (!a.datum && b.datum ? -1 : a.datum && !b.datum ? 1 : a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : a.id - b.id));
+  let run = 0; st.forEach((s) => { s.run = (run += s.iznos); });
+  st.reverse();
+  const kl = P.saldo > 0 ? 'zel' : P.saldo < 0 ? 'crv' : 'mut';
+  const lbl = P.saldo > 0 ? 'Duguje nama' : P.saldo < 0 ? 'Mi dugujemo njemu' : 'Izmireno';
+  const html = `
+  <div class="kart-h">
+    <div class="mut" style="font-size:14px">${GRUPE[P.grupa]}${P.kartica ? ' <span class="tag kart">kartica</span>' : ''}${P.telefon ? ` · <a href="tel:${esc(P.telefon)}">📞 ${esc(P.telefon)}</a>` : ''}</div>
+    <div class="lbl ${kl}" style="margin-top:6px">${lbl}</div>
+    <div class="saldo ${kl}">${km(Math.abs(P.saldo))}</div>
+    ${opisStarosti(P) ? `<div class="mut" style="font-size:14px">${esc(opisStarosti(P))}</div>` : ''}
+    ${P.napomena ? `<div style="font-size:14px;margin-top:6px">📝 ${esc(P.napomena)}</div>` : ''}
+    <div class="akc4">
+      <button class="btn zel" onclick="formaStavke({vrsta:'dug',pid:${P.id}})">＋ Uzeo / duguje</button>
+      <button class="btn plav" onclick="formaStavke({vrsta:'uplata',pid:${P.id}})">− Vratio pare</button>
+      <button class="btn" onclick="formaStavke({vrsta:'mi_uzeli',pid:${P.id}})">Mi uzeli od njega</button>
+      <button class="btn" onclick="formaStavke({vrsta:'mi_platili',pid:${P.id}})">Mi platili njemu</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button class="btn sm" onclick="formaPoziva(${P.id})">📞 Pozvao sam</button>
+      <button class="btn sm" onclick="formaPartnera(P)">✏️ Uredi</button>
+    </div>
+  </div>
+  <h2>Kartica <span class="mut" style="text-transform:none">${P.stavke.length} stavki · dodirni za izmjenu</span></h2>
+  <div class="list"><table class="led">
+    <tr><th>Datum</th><th>Opis</th><th class="n">Iznos</th><th class="n">Saldo</th></tr>
+    ${st.map((s) => `<tr onclick="formaStavke({edit:${s.id}})">
+      <td style="white-space:nowrap">${s.datum ? fd(s.datum) : '<span class="mut">—</span>'}</td>
+      <td>${esc(s.opis || VRSTE[s.vrsta]?.t || '')}<div class="ko">${esc(VRSTE[s.vrsta]?.t || '')} · ${esc(s.korisnik || '')}${s.izmijenio ? ' · izmijenio ' + esc(s.izmijenio) : ''}</div></td>
+      <td class="n ${s.iznos > 0 ? 'zel' : s.iznos < 0 ? 'crv' : ''}">${s.iznos > 0 ? '+' : s.iznos < 0 ? '−' : ''}${km(Math.abs(s.iznos))}</td>
+      <td class="n">${s.run < 0 ? '−' : ''}${km(Math.abs(s.run))}</td></tr>`).join('') || '<tr><td colspan="4" class="prazno">Nema stavki.</td></tr>'}
+  </table></div>
+  ${P.pozivi.length ? `<h2>Pozivi</h2><div class="list">${P.pozivi.map((z) => `<div class="row" style="cursor:default"><div class="gl">
+    <div class="ime" style="font-weight:500">${fd(z.datum)} · ${esc(z.korisnik)}</div>${z.napomena ? `<div class="sub" style="white-space:normal">${esc(z.napomena)}</div>` : ''}</div></div>`).join('')}</div>` : ''}`;
+  okvir(esc(P.ime), html, P.kartica ? 'k' : 'l', true);
+}
+
+// ---------- MODAL ----------
+function modal(html) {
+  zatvori();
+  const z = document.createElement('div'); z.className = 'zast'; z.id = 'zast';
+  z.innerHTML = `<div class="sheet">${html}</div>`;
+  z.onclick = (e) => e.target === z && zatvori();
+  document.body.appendChild(z); modalOtvoren = true;
+  return z;
+}
+function zatvori() {
+  $('#zast')?.remove(); modalOtvoren = false;
+  if (prljavo && ME && D) { prljavo = false; setTimeout(ruta, 0); }
+}
+
+// unos / izmjena stavke
+function formaStavke(o = {}) {
+  let st = null, vrsta = o.vrsta || 'dug', pid = o.pid || null;
+  if (o.edit) { st = P.stavke.find((s) => s.id === o.edit); vrsta = st.vrsta || (st.iznos >= 0 ? 'dug' : 'mi_uzeli'); pid = st.partner_id; }
+  const fix = pid ? D.partneri.find((p) => p.id === pid) || P : null;
+  const z = modal(`
+    <h3>${st ? 'Izmijeni stavku' : 'Novi upis'}<button onclick="zatvori()">✕</button></h3>
+    ${fix ? `<div style="font-weight:700;font-size:18px">${esc(fix.ime)}</div>` : `
+      <label class="f">Dužnik</label>
+      <input class="inp" id="fIme" placeholder="Ime ili telefon…" autocomplete="off" value="${esc(o.ime || '')}">
+      <div id="fSug"></div>
+      <div id="fNovi" style="display:none">
+        <div class="mut" style="margin-top:8px;font-size:14px">➕ Novi dužnik — dopuni:</div>
+        <div class="red2"><div><label class="f">Telefon</label><input class="inp" id="fTel" inputmode="tel"></div>
+        <div><label class="f">Grupa</label><select class="inp" id="fGrp">${Object.entries(GRUPE).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></div></div>
+      </div>`}
+    <label class="f">Šta je</label>
+    <div class="vrste">${Object.entries(VRSTE).map(([k, v]) => `<button data-v="${k}" class="${v.z > 0 ? 'p' : 'm'}">${v.t}<small>${v.s}</small></button>`).join('')}</div>
+    <label class="f">Iznos (KM)</label>
+    <input class="inp velik" id="fIzn" inputmode="decimal" placeholder="0" value="${st ? Math.abs(st.iznos) : ''}">
+    <label class="f">Opis (dio, razlog)</label>
+    <input class="inp" id="fOpis" placeholder="npr. alternator golf 5" value="${esc(st?.opis || '')}">
+    <label class="f">Datum</label>
+    <input class="inp" id="fDat" type="date" value="${st ? st.datum || '' : D.danas}">
+    <div class="prev" id="fPrev"></div>
+    <button class="btn zel vel" style="width:100%;margin-top:14px" id="fOk">Sačuvaj</button>
+    ${st ? `<button class="btn sm" style="width:100%;margin-top:8px;color:var(--crv)" id="fDel">Obriši stavku</button>
+      <div class="mut" style="font-size:12px;margin-top:8px">Upisao ${esc(st.korisnik)} · ${esc(st.created_at)}</div>` : ''}`);
+  let izabran = fix, noviOk = false;
+  const prev = () => {
+    const a = Math.abs(parseFloat(($('#fIzn').value || '0').replace(',', '.'))) || 0;
+    const saldo0 = izabran ? (izabran.saldo || 0) - (st ? st.iznos : 0) : 0;
+    const novi = saldo0 + a * VRSTE[vrsta].z;
+    const t = (n) => (n > 0 ? `<b class="zel">duguje nama ${km(n)}</b>` : n < 0 ? `<b class="crv">mi dugujemo ${km(-n)}</b>` : '<b>izmireno ✓</b>');
+    $('#fPrev').innerHTML = izabran ? `Sad: ${t(saldo0)}<br>Poslije upisa: ${t(novi)}` : 'Novi dužnik — poslije upisa: ' + t(novi);
+  };
+  const setV = (v) => { vrsta = v; z.querySelectorAll('.vrste button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); prev(); };
+  z.querySelectorAll('.vrste button').forEach((b) => (b.onclick = () => setV(b.dataset.v)));
+  $('#fIzn').oninput = prev;
+  setV(vrsta);
+  if (!fix) {
+    const inp = $('#fIme');
+    const sug = () => {
+      const q = norm(inp.value); izabran = null; noviOk = false;
+      const tacan = D.partneri.find((p) => norm(p.ime) === q);
+      if (tacan) izabran = tacan;
+      const l = q ? D.partneri.filter((p) => norm(p.ime + ' ' + (p.telefon || '')).includes(q)).slice(0, 8) : [];
+      if (q && !tacan && !l.length) noviOk = true;
+      $('#fSug').innerHTML = l.length && !tacan ? `<div class="sug">${l.map((p) => `<div data-id="${p.id}"><span>${esc(p.ime)}</span><span class="${p.saldo > 0 ? 'zel' : p.saldo < 0 ? 'crv' : 'mut'}">${km(p.saldo)}</span></div>`).join('')}
+        <div data-novi="1"><span>➕ Novi dužnik: <b>${esc(inp.value)}</b></span></div></div>` : '';
+      $('#fSug').querySelectorAll('[data-id]').forEach((d) => (d.onclick = () => {
+        izabran = D.partneri.find((p) => p.id === +d.dataset.id); inp.value = izabran.ime; $('#fSug').innerHTML = ''; $('#fNovi').style.display = 'none'; prev(); $('#fIzn').focus();
+      }));
+      const nv = $('#fSug [data-novi]');
+      if (nv) nv.onclick = () => { noviOk = true; $('#fSug').innerHTML = ''; $('#fNovi').style.display = 'block'; prev(); };
+      $('#fNovi').style.display = noviOk ? 'block' : 'none';
+      prev();
+    };
+    inp.oninput = sug; sug();
+    setTimeout(() => inp.focus(), 50);
+  } else setTimeout(() => $('#fIzn').focus(), 50);
+  $('#fOk').onclick = () => {
+    const b = { vrsta, iznos: $('#fIzn').value, opis: $('#fOpis').value, datum: $('#fDat').value };
+    const iznos = iznosPoVrsti(vrsta, b.iznos);
+    if (iznos === null) return toast('Upiši iznos.');
+    let cilj;
+    if (izabran) izabran = D.partneri.find((x) => x.id === mapiraj(izabran.id)) || izabran;
+    if (st) {
+      dodajOp({ tip: 'stavka_izmjena', id: st.id, b, iznos });
+      cilj = mapiraj(st.partner_id);
+    } else {
+      const op = { tip: 'stavka_nova', b, iznos, idTmp: noviTmp() };
+      if (izabran) { b.partner_id = mapiraj(izabran.id); cilj = b.partner_id; }
+      else if (!noviOk) return toast('Izaberi dužnika sa liste ili „Novi dužnik“');
+      else {
+        b.novi_partner = { ime: $('#fIme').value, telefon: $('#fTel').value, grupa: $('#fGrp').value };
+        if (!b.novi_partner.ime.trim()) return toast('Upiši ime.');
+        op.pidTmp = noviTmp(); cilj = op.pidTmp;
+      }
+      dodajOp(op);
+    }
+    zatvori(); toast('Sačuvano ✓');
+    if (location.hash === '#/p/' + cilj) ruta(); else location.hash = '#/p/' + cilj;
+  };
+  if (st) $('#fDel').onclick = () => {
+    if (!confirm('Obrisati ovu stavku?')) return;
+    dodajOp({ tip: 'stavka_brisanje', id: st.id }); zatvori(); toast('Obrisano'); ruta();
+  };
+}
+
+// pozvao sam
+function formaPoziva(id) {
+  const p = D.partneri.find((x) => x.id === id) || P;
+  modal(`<h3>Pozvao sam: ${esc(p.ime)}<button onclick="zatvori()">✕</button></h3>
+    <label class="f">Šta je rekao (nije obavezno)</label>
+    <input class="inp" id="zNap" placeholder="npr. obećao platiti u petak">
+    <label class="f">Podsjeti me ponovo za</label>
+    <div class="vrste" id="zDana">${[3, 7, 14, 30].map((d) => `<button data-d="${d}" class="p ${d === 7 ? 'on' : ''}">${d} dana</button>`).join('')}</div>
+    <button class="btn plav vel" style="width:100%;margin-top:14px" id="zOk">Sačuvaj</button>`);
+  let dana = 7;
+  document.querySelectorAll('#zDana button').forEach((b) => (b.onclick = () => {
+    dana = +b.dataset.d; document.querySelectorAll('#zDana button').forEach((x) => x.classList.toggle('on', x === b));
+  }));
+  $('#zOk').onclick = () => {
+    dodajOp({ tip: 'poziv', id, idTmp: noviTmp(), javi: plusDana(dana), b: { napomena: $('#zNap').value.trim(), dana } });
+    zatvori(); toast(`Sklonjen s liste na ${dana} dana`); ruta();
+  };
+}
+
+// novi / uredi partnera
+function formaPartnera(p = {}) {
+  modal(`<h3>${p.id ? 'Uredi' : 'Novi dužnik / partner'}<button onclick="zatvori()">✕</button></h3>
+    <label class="f">Ime</label><input class="inp" id="pIme" value="${esc(p.ime || '')}">
+    <label class="f">Telefon</label><input class="inp" id="pTel" inputmode="tel" value="${esc(p.telefon || '')}">
+    <label class="f">Grupa</label><select class="inp" id="pGrp">${Object.entries(GRUPE).map(([k, v]) => `<option value="${k}" ${p.grupa === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+    <label class="chk"><input type="checkbox" id="pKar" ${p.kartica ? 'checked' : ''}> Posebna kartica (kompenzacija / stalna saradnja)</label>
+    <label class="f">Napomena</label><input class="inp" id="pNap" value="${esc(p.napomena || '')}">
+    ${p.id ? `<label class="chk"><input type="checkbox" id="pArh" ${p.arhiviran ? 'checked' : ''}> Sakrij (arhiviraj) — samo ako je izmiren</label>` : ''}
+    <button class="btn zel vel" style="width:100%;margin-top:14px" id="pOk">Sačuvaj</button>`);
+  $('#pOk').onclick = () => {
+    const b = { ime: $('#pIme').value, telefon: $('#pTel').value, grupa: $('#pGrp').value, kartica: $('#pKar').checked, napomena: $('#pNap').value };
+    if (!b.ime.trim()) return toast('Upiši ime.');
+    if ($('#pArh')) b.arhiviran = $('#pArh').checked;
+    let id = p.id;
+    if (id) dodajOp({ tip: 'partner_izmjena', id, b });
+    else { id = noviTmp(); dodajOp({ tip: 'partner_novi', idTmp: id, b }); }
+    zatvori(); toast('Sačuvano ✓');
+    if (b.arhiviran) location.hash = '#/'; else if (location.hash !== '#/p/' + id) location.hash = '#/p/' + id; else ruta();
+  };
+}
+
+// ---------- PODEŠAVANJA (ovo ide direktno na Google) ----------
+function renderPodesavanja() {
+  const html = `
+  <h2>Lista za zvanje</h2>
+  <div class="kart-h" style="margin-top:0">
+    <label class="f" style="margin-top:0">Stavi na listu "Zovi" kad duguje duže od (dana)</label>
+    <div class="red2"><input class="inp" id="sPrag" inputmode="numeric" value="${D.prag}"><button class="btn plav" id="sPragOk">Sačuvaj</button></div>
+    <div class="mut" style="font-size:13px;margin-top:8px">Na listi nisu naši radnici ni partneri s karticom. Uplate se računaju na najstariji dug, pa "duguje od" pokazuje datum najstarijeg neplaćenog dijela.</div>
+  </div>
+  <h2>Moj PIN</h2>
+  <div class="kart-h" style="margin-top:0"><div class="red2"><input class="inp" id="sPin" type="password" inputmode="numeric" placeholder="novi PIN (4 cifre)" maxlength="4"><button class="btn plav" id="sPinOk">Promijeni</button></div></div>
+  <div id="sKor"></div>
+  <h2>Podaci</h2>
+  <div class="list">
+    <div class="row" id="sSync"><div class="gl"><div class="ime">🔄 Osvježi sada sa Googlea</div><div class="sub">inače se samo osvježava svakih 15 sekundi</div></div></div>
+    ${D.tabela ? `<a class="row" href="${esc(D.tabela)}" target="_blank" style="color:inherit;text-decoration:none"><div class="gl"><div class="ime">📊 Otvori Google tabelu s podacima</div><div class="sub">sve je tamo, može i preuzeti kao Excel (Fajl → Preuzmi)</div></div></a>` : ''}
+    <div class="row" onclick="location.hash='#/lista/radnik'"><div class="gl"><div class="ime">👷 Naši radnici</div></div></div>
+    <div class="row" onclick="location.hash='#/lista/majstor'"><div class="gl"><div class="ime">🔧 Majstori</div></div></div>
+    <div class="row" onclick="location.hash='#/lista/fizicko'"><div class="gl"><div class="ime">🙍 Fizička lica</div></div></div>
+  </div>
+  <button class="btn" style="width:100%;margin-top:20px" id="sOdj">Odjavi se</button>`;
+  okvir('Više', html, 's');
+  $('#sSync').onclick = async () => { toast('Osvježavam…'); await posalji(); await povuci(true); toast('Osvježeno ✓'); };
+  $('#sOdj').onclick = () => { if (Q.some((o) => !o.sent) && !confirm('Ima upisa koji još nisu poslani na Google. Ipak se odjaviti?')) return; api('/api/logout', { method: 'POST' }).catch(() => {}); Q = []; sacuvajQ(); MAP = {}; LS.del('dz_map'); odjava(false); };
+  $('#sPragOk').onclick = async () => {
+    try { await api('/api/podesavanja', { method: 'PUT', body: { prag_dana: $('#sPrag').value } }); await povuci(true); toast('Sačuvano ✓'); }
+    catch (e) { toast(e.message); }
+  };
+  $('#sPinOk').onclick = async () => { try { await api('/api/moj-pin', { method: 'POST', body: { pin: $('#sPin').value } }); $('#sPin').value = ''; toast('PIN promijenjen ✓'); } catch (e) { toast(e.message); } };
+  if (ME.admin) api('/api/podesavanja').then((s) => {
+    if (!$('#sKor')) return;
+    $('#sKor').innerHTML = `<h2>Korisnici</h2><div class="list">${s.korisnici.map((k) => `<div class="row" style="cursor:default">
+      <div class="gl"><div class="ime">${esc(k.ime)}${k.admin ? '<span class="tag">admin</span>' : ''}</div></div>
+      <button class="btn sm" onclick="urediKorisnika(${k.id},'${esc(k.ime)}')">Uredi</button></div>`).join('')}</div>
+      <button class="btn sm" style="margin-top:8px" onclick="urediKorisnika()">＋ Dodaj korisnika</button>`;
+  }).catch(() => {});
+}
+function urediKorisnika(id, ime = '') {
+  modal(`<h3>${id ? 'Uredi korisnika' : 'Novi korisnik'}<button onclick="zatvori()">✕</button></h3>
+    <label class="f">Ime</label><input class="inp" id="kIme" value="${esc(ime)}">
+    <label class="f">${id ? 'Novi PIN, 4 cifre (prazno = ne mijenjaj)' : 'PIN (4 cifre)'}</label><input class="inp" id="kPin" inputmode="numeric" maxlength="4">
+    <button class="btn zel vel" style="width:100%;margin-top:14px" id="kOk">Sačuvaj</button>`);
+  $('#kOk').onclick = async () => {
+    try { await api('/api/korisnik', { method: 'POST', body: { id, ime: $('#kIme').value, pin: $('#kPin').value } }); zatvori(); toast('Sačuvano ✓'); renderPodesavanja(); }
+    catch (e) { toast(e.message); }
+  };
+}
+
+// ---------- RUTE ----------
+function ruta() {
+  if (!ME || !D) return;
+  const h = location.hash || '#/';
+  let m;
+  if ((m = h.match(/^#\/p\/(-?\d+)/))) renderPartner(+m[1]);
+  else if ((m = h.match(/^#\/lista\/(\w+)/))) renderLista(m[1]);
+  else if (h.startsWith('#/podesavanja')) renderPodesavanja();
+  else renderPocetna();
+}
+let STEK = [], prosli = location.hash || '#/', nazadIde = false;
+function nazad() {
+  const cilj = STEK.length ? STEK.pop() : '#/';
+  if ((location.hash || '#/') === cilj) { prosli = cilj; zatvori(); ruta(); return; }
+  nazadIde = true; location.hash = cilj;
+}
+window.addEventListener('hashchange', () => {
+  if (!nazadIde) { STEK.push(prosli); if (STEK.length > 30) STEK.shift(); }
+  nazadIde = false; prosli = location.hash || '#/';
+  zatvori(); ruta(); window.scrollTo(0, 0);
+});
+setInterval(() => { if (!document.hidden) posalji(); }, 15000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) posalji(); });
+
+// ---------- START: odmah iz memorije, Google u pozadini ----------
+(async function start() {
+  if (!TOKEN || !ME) return renderLogin();
+  if (S) { napraviPrikaz(); ruta(); posalji(); return; }
+  $('#app').innerHTML = '<div class="prazno" style="margin-top:30vh">Učitavam podatke…</div>';
+  await povuci(true);
+  if (S) { osvjeziEkran(); posalji(); } else if (TOKEN) $('#app').innerHTML = '<div class="prazno" style="margin-top:30vh">Nema veze sa Googleom. <a href="#" onclick="location.reload();return false">Probaj ponovo</a></div>';
+})();
+</script>
+</body>
+</html>
