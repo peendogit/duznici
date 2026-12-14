@@ -120,7 +120,9 @@ const LS = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
   del(k) { try { localStorage.removeItem(k); } catch (e) {} },
 };
-let TOKEN = LS.get('dz_tok'), ME = LS.get('dz_me'), S = LS.get('dz_s'), Q = LS.get('dz_q') || [];
+// prijava se ne pamti: PIN se traži svaki put kad se aplikacija otvori
+LS.del('dz_tok'); LS.del('dz_me');
+let TOKEN = null, ME = null, S = LS.get('dz_s'), Q = LS.get('dz_q') || [];
 let D = null, P = null, modalOtvoren = false, prljavo = false, nemaVeze = false;
 let MAP = LS.get('dz_map') || {};
 const sacuvajQ = () => LS.set('dz_q', Q);
@@ -329,12 +331,14 @@ function renderLogin() {
     try {
       const r = await api('/api/login', { method: 'POST', body: { pin } });
       TOKEN = r.token; ME = { ime: r.ime, admin: r.admin };
-      LS.set('dz_tok', TOKEN); LS.set('dz_me', ME);
-      document.onkeydown = null;
-      $('#lErr').innerHTML = '<span class="mut">Učitavam podatke…</span>';
-      await povuci(true);
-      if (!S) throw new Error('Nema veze sa Googleom, probaj ponovo.');
-      osvjeziEkran(); posalji();
+      document.onkeydown = null; aktivan = Date.now();
+      if (S) { osvjeziEkran(); posalji(); }
+      else {
+        $('#lErr').innerHTML = '<span class="mut">Učitavam podatke…</span>';
+        await povuci(true);
+        if (!S) throw new Error('Nema veze sa Googleom, probaj ponovo.');
+        osvjeziEkran(); posalji();
+      }
     } catch (e) { if (e.message !== 'login') { $('#lErr').textContent = e.message; pin = ''; tacke(); } }
     zauzet = false;
   };
@@ -352,6 +356,19 @@ function renderLogin() {
   };
   tacke();
 }
+// zaključavanje: dugme 🔒, 5 minuta bez dodira, ili 2 minute van aplikacije
+let aktivan = Date.now(), skrivenoOd = 0;
+function zakljucaj() {
+  if (!ME) return;
+  if (TOKEN) api('/api/logout', { method: 'POST' }).catch(() => {});
+  odjava(true);
+}
+['click', 'keydown', 'touchstart', 'scroll'].forEach((ev) => document.addEventListener(ev, () => (aktivan = Date.now()), { passive: true }));
+setInterval(() => { if (ME && Date.now() - aktivan > 5 * 60 * 1000) zakljucaj(); }, 20000);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) skrivenoOd = Date.now();
+  else if (ME && skrivenoOd && Date.now() - skrivenoOd > 2 * 60 * 1000) zakljucaj();
+});
 function odjava(samoToken) {
   TOKEN = null; ME = null; LS.del('dz_tok'); LS.del('dz_me');
   if (!samoToken) { S = null; LS.del('dz_s'); }
@@ -361,7 +378,7 @@ function odjava(samoToken) {
 // ---------- OKVIR ----------
 function okvir(naslov, sadrzaj, aktivno, nazad) {
   $('#app').innerHTML = `
-  <header>${nazad ? `<button onclick="nazad()">‹</button>` : ''}<h1>${naslov}</h1><span class="sync" id="sync"></span><span class="ko">${esc(ME.ime)}</span></header>
+  <header>${nazad ? `<button onclick="nazad()">‹</button>` : ''}<h1>${naslov}</h1><span class="sync" id="sync"></span><span class="ko">${esc(ME.ime)}</span><button onclick="zakljucaj()" title="Zaključaj" style="font-size:18px">🔒</button></header>
   <div class="wrap">${sadrzaj}</div>
   <nav class="dno">
     <a href="#/" class="${aktivno === 'p' ? 'on' : ''}"><span>🏠</span>Početna</a>
@@ -673,10 +690,10 @@ function renderPodesavanja() {
     <div class="row" onclick="location.hash='#/lista/majstor'"><div class="gl"><div class="ime">🔧 Majstori</div></div></div>
     <div class="row" onclick="location.hash='#/lista/fizicko'"><div class="gl"><div class="ime">🙍 Fizička lica</div></div></div>
   </div>
-  <button class="btn" style="width:100%;margin-top:20px" id="sOdj">Odjavi se</button>`;
+  <button class="btn" style="width:100%;margin-top:20px" id="sOdj">🔒 Odjavi se</button>`;
   okvir('Više', html, 's');
   $('#sSync').onclick = async () => { toast('Osvježavam…'); await posalji(); await povuci(true); toast('Osvježeno ✓'); };
-  $('#sOdj').onclick = () => { if (Q.some((o) => !o.sent) && !confirm('Ima upisa koji još nisu poslani na Google. Ipak se odjaviti?')) return; api('/api/logout', { method: 'POST' }).catch(() => {}); Q = []; sacuvajQ(); MAP = {}; LS.del('dz_map'); odjava(false); };
+  $('#sOdj').onclick = () => zakljucaj();
   $('#sPragOk').onclick = async () => {
     try { await api('/api/podesavanja', { method: 'PUT', body: { prag_dana: $('#sPrag').value } }); await povuci(true); toast('Sačuvano ✓'); }
     catch (e) { toast(e.message); }
