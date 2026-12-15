@@ -530,7 +530,7 @@ function modal(html) {
   zatvori();
   const z = document.createElement('div'); z.className = 'zast'; z.id = 'zast';
   z.innerHTML = `<div class="sheet">${html}</div>`;
-  z.onclick = (e) => e.target === z && zatvori();
+  z.addEventListener('click', (e) => { if (e.target === z) zatvori(); });
   document.body.appendChild(z); modalOtvoren = true;
   return z;
 }
